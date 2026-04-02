@@ -1,96 +1,129 @@
-# Quiz Game — Rom Chamraeun
+<div align="center">
 
-An interactive, full-stack quiz platform built with **Laravel 13** (backend API) and **React 19** (frontend SPA). It features AI-powered quiz generation from PDF documents using **Google Gemini**, admin management, multilingual support (English & Khmer), and a timed challenge mode.
+# 🎯 Quiz Arena
+
+### An AI-Powered Full-Stack Quiz Platform
+
+[![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net/)
+[![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-blue?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+
+> A modern, bilingual quiz platform with an AI-powered question generator (RAG pipeline via Google Gemini), timed challenge mode, topic-based browsing, and a full admin management panel.
+
+[Features](#-features) • [Tech Stack](#-tech-stack) • [Getting Started](#-getting-started) • [API Docs](#-api-reference) • [Docker](#-docker-deployment)
+
+</div>
 
 ---
 
 ## Table of Contents
 
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
+- [Features](#-features)
+- [Tech Stack](#-tech-stack)
+- [Architecture](#-architecture)
+- [Getting Started](#-getting-started)
   - [Prerequisites](#prerequisites)
   - [Environment Variables](#environment-variables)
   - [Backend Setup](#backend-setup)
   - [Frontend Setup](#frontend-setup)
-- [Running with Docker](#running-with-docker)
-- [API Overview](#api-overview)
-- [Admin Panel](#admin-panel)
-- [AI Quiz Generation](#ai-quiz-generation)
-- [License](#license)
+- [Docker Deployment](#-docker-deployment)
+- [API Reference](#-api-reference)
+- [AI Quiz Generation](#-ai-quiz-generation)
+- [Admin Panel](#-admin-panel)
+- [Testing](#-testing)
+- [Contributing](#-contributing)
+- [License](#-license)
 
 ---
 
-## Features
+## ✨ Features
 
-- **Timed Quiz Mode** — countdown timer per question with instant feedback
-- **Topic-Based Questions** — browse and filter by topic or category
-- **Search** — live search across topics, questions, and categories
-- **Smart Scoring** — track score, streak, and accuracy per session
-- **AI Quiz Generator** — upload a PDF and generate quiz questions via Google Gemini (RAG pipeline with vector embeddings)
-- **Admin Panel** — manage categories, topics, and questions with full CRUD
-- **Google OAuth** — admin login via Google
-- **Multilingual UI** — English and Khmer (ខ្មែរ) language toggle
-- **Dark / Light Mode**
-- **Docker** — production-ready Dockerfiles for both frontend and backend
+| Category | Details |
+|---|---|
+| 🕐 **Timed Quiz** | Countdown timer per question with instant answer feedback |
+| 📚 **Topic-Based** | Browse, filter, and search topics and categories |
+| 📊 **Smart Scoring** | Track score, streak, and accuracy throughout each session |
+| 🤖 **AI Quiz Generator** | Upload a PDF → auto-generate questions via Google Gemini RAG pipeline |
+| 🔐 **Admin Panel** | Full CRUD for categories, topics, and questions |
+| 🔑 **Google OAuth** | One-click admin login via Google |
+| 🌐 **Multilingual** | English 🇺🇸 and Khmer 🇰🇭 UI with one-click toggle |
+| 🌙 **Dark / Light Mode** | System-aware theme with manual override |
+| 🐳 **Docker Ready** | Production multi-stage Dockerfiles for both services |
 
 ---
 
-## Tech Stack
+## 🛠 Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Backend | Laravel 13, PHP 8.3+, Laravel Sanctum, Laravel Fortify, Inertia.js |
-| Frontend | React 19, Vite 8, React Router DOM 7 |
-| AI / LLM | Google Gemini API (`gemini-2.0-flash`, `text-embedding-004`) |
-| PDF Parsing | `smalot/pdfparser` |
-| Auth | Laravel Sanctum (token), Laravel Socialite (Google OAuth) |
-| Database | PostgreSQL (via PDO) |
-| Testing | Pest 4 |
-| Containerization | Docker (multi-stage builds) |
+| **Backend** | Laravel 13, PHP 8.3+, Laravel Sanctum, Laravel Fortify |
+| **Frontend** | React 19, Vite 8, React Router DOM 7 |
+| **AI / LLM** | Google Gemini API (`gemini-2.0-flash`, `text-embedding-004`) |
+| **PDF Parsing** | `smalot/pdfparser` |
+| **Authentication** | Laravel Sanctum (API tokens), Laravel Socialite (Google OAuth) |
+| **Database** | PostgreSQL |
+| **Testing** | Pest 4 |
+| **Containerization** | Docker (multi-stage builds) |
 
 ---
 
-## Project Structure
+## 🏗 Architecture
 
 ```
 quiz_game/
-├── backend/          # Laravel API + Inertia backend
+├── backend/                        # Laravel REST API
 │   ├── app/
-│   │   ├── Http/Controllers/
-│   │   ├── Models/           # User, Admin, Question, Topic, Category, DocumentChunk
+│   │   ├── Http/
+│   │   │   ├── Controllers/        # API controllers (Admin, Quiz, PDF, Auth)
+│   │   │   ├── Middleware/         # admin.token guard
+│   │   │   └── Requests/          # Form request validation
+│   │   ├── Models/                 # User, Admin, Question, Topic, Category, DocumentChunk
 │   │   └── Services/
-│   │       └── GeminiQuizGeneratorService.php
+│   │       └── GeminiQuizGeneratorService.php  # RAG pipeline logic
 │   ├── routes/
-│   │   ├── api.php           # REST API routes
+│   │   ├── api.php                 # All REST endpoints
 │   │   └── web.php
 │   ├── database/migrations/
-│   └── Dockerfile
-└── frontend/         # React SPA
+│   └── Dockerfile                  # Multi-stage: Composer → Node build → PHP runtime
+│
+└── frontend/                       # React SPA
     ├── src/
-    │   └── App.jsx           # Single-page app with all views
-    └── Dockerfile
+    │   └── App.jsx                 # All views (Home, Quiz, About, Admin)
+    └── Dockerfile                  # Multi-stage: Node build → serve
 ```
 
 ---
 
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
 
-- PHP 8.3+
-- Composer 2
-- Node.js 20+
-- PostgreSQL
-- Google Gemini API key
+Make sure the following are installed on your machine:
+
+- [PHP 8.3+](https://www.php.net/downloads)
+- [Composer 2](https://getcomposer.org/)
+- [Node.js 20+](https://nodejs.org/)
+- [PostgreSQL](https://www.postgresql.org/)
+- A [Google Gemini API key](https://ai.google.dev/)
+- *(Optional)* [Docker](https://www.docker.com/) for containerized deployment
 
 ### Environment Variables
 
-Copy `.env.example` to `.env` inside `backend/` and fill in:
+Inside `backend/`, copy `.env.example` to `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Then fill in the required values:
 
 ```env
-APP_KEY=                        # generated by php artisan key:generate
+APP_NAME="Quiz Arena"
+APP_KEY=                            # auto-generated (see setup steps)
 APP_URL=http://localhost:8000
 
 DB_CONNECTION=pgsql
@@ -98,21 +131,21 @@ DB_HOST=127.0.0.1
 DB_PORT=5432
 DB_DATABASE=quiz_game
 DB_USERNAME=postgres
-DB_PASSWORD=
+DB_PASSWORD=your_password
 
-# Google Gemini
-GEMINI_API_KEY=
+# Google Gemini AI
+GEMINI_API_KEY=your_gemini_api_key
 GEMINI_EMBEDDING_MODEL=text-embedding-004
 GEMINI_GENERATION_MODEL=gemini-2.0-flash
 GEMINI_CHUNK_SIZE=1200
 GEMINI_CHUNK_OVERLAP=200
 
-# Google OAuth (for admin login)
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
+# Google OAuth (admin login)
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
 GOOGLE_REDIRECT_URI=http://localhost:8000/api/admin/google/callback
 
-# Sanctum
+# Laravel Sanctum
 SANCTUM_STATEFUL_DOMAINS=localhost:5173
 ```
 
@@ -121,30 +154,27 @@ SANCTUM_STATEFUL_DOMAINS=localhost:5173
 ```bash
 cd backend
 
-# Install PHP dependencies
+# 1. Install PHP dependencies
 composer install
 
-# Generate app key
+# 2. Generate application key
 php artisan key:generate
 
-# Run migrations
+# 3. Run database migrations
 php artisan migrate
 
-# Install Node dependencies and build assets
-npm install
-npm run build
+# 4. Build frontend assets
+npm install && npm run build
 
-# Start the development server
+# 5. Start the development server
 php artisan serve
 ```
 
-Or use the Composer shortcut:
-
-```bash
-composer run dev
-```
-
-This starts the Laravel server, queue listener, log watcher, and Vite dev server concurrently.
+> **Tip:** Use the all-in-one dev command to start Laravel, Vite, queue worker, and log watcher concurrently:
+>
+> ```bash
+> composer run dev
+> ```
 
 ### Frontend Setup
 
@@ -155,103 +185,173 @@ npm install
 npm run dev
 ```
 
-The React app will be available at `http://localhost:5173` and proxies API requests to `http://localhost:8000`.
+The React SPA will be available at **http://localhost:5173**, proxying API requests to the Laravel backend at `http://localhost:8000`.
 
 ---
 
-## Running with Docker
+## 🐳 Docker Deployment
 
-Each service has its own multi-stage Dockerfile.
+Each service ships with a production-grade multi-stage Dockerfile.
 
 ### Backend
 
 ```bash
 cd backend
-docker build -t quiz-backend .
+
+docker build -t quiz-arena-backend .
+
 docker run -p 10000:10000 \
-  -e APP_KEY=... \
-  -e DB_HOST=... \
-  -e GEMINI_API_KEY=... \
+  -e APP_KEY="base64:your_app_key" \
+  -e DB_HOST=your_db_host \
+  -e DB_DATABASE=quiz_game \
+  -e DB_USERNAME=postgres \
+  -e DB_PASSWORD=your_password \
+  -e GEMINI_API_KEY=your_gemini_key \
   -e RUN_MIGRATIONS=true \
-  quiz-backend
+  quiz-arena-backend
 ```
+
+> Set `RUN_MIGRATIONS=true` only on the **first** deployment to avoid running migrations on every restart.
 
 ### Frontend
 
 ```bash
 cd frontend
-docker build -t quiz-frontend .
-docker run -p 4173:4173 quiz-frontend
+
+docker build -t quiz-arena-frontend .
+
+docker run -p 4173:4173 quiz-arena-frontend
 ```
+
+The frontend will be served at **http://localhost:4173**.
 
 ---
 
-## API Overview
+## 📡 API Reference
 
-All API routes are prefixed with `/api`.
+All endpoints are prefixed with `/api`.
 
 ### Public Endpoints
 
 | Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/questions` | List all questions |
+|:---:|---|---|
+| `GET` | `/questions` | List all quiz questions |
 | `GET` | `/categories` | List all categories |
 | `GET` | `/topics` | List all topics |
-| `POST` | `/pdf/extract` | Extract text from an uploaded PDF |
-| `POST` | `/quiz-generator/index-document` | Embed and index a document for RAG |
-| `POST` | `/quiz-generator/generate-questions` | Generate quiz questions from indexed document |
+| `POST` | `/pdf/extract` | Extract raw text from an uploaded PDF |
+| `POST` | `/quiz-generator/index-document` | Chunk and embed a document for RAG |
+| `POST` | `/quiz-generator/generate-questions` | Generate questions from an indexed document |
 | `POST` | `/admin/login` | Admin login (email + password) |
-| `GET` | `/admin/google/redirect` | Redirect to Google OAuth |
-| `GET` | `/admin/google/callback` | Google OAuth callback |
+| `GET` | `/admin/google/redirect` | Redirect to Google OAuth consent screen |
+| `GET` | `/admin/google/callback` | Google OAuth callback handler |
 
-### Protected Admin Endpoints (requires `auth:sanctum` + `admin.token`)
+### Protected Admin Endpoints
+
+> Requires `Authorization: Bearer {token}` header (issued on login).
 
 | Method | Endpoint | Description |
+|:---:|---|---|
+| `POST` | `/admin/logout` | Revoke admin session token |
+| `GET` | `/admin/categories` | List all categories |
+| `POST` | `/admin/categories` | Create a new category |
+| `PUT` | `/admin/categories/{id}` | Update a category |
+| `DELETE` | `/admin/categories/{id}` | Delete a category |
+| `GET` | `/admin/questions` | List all questions |
+| `POST` | `/admin/questions` | Create a new question |
+| `PUT` | `/admin/questions/{id}` | Update a question |
+| `DELETE` | `/admin/questions/{id}` | Delete a question |
+| `GET` | `/admin/topics` | List all topics |
+| `POST` | `/admin/topics` | Create a new topic |
+| `PUT` | `/admin/topics/{id}` | Update a topic |
+| `DELETE` | `/admin/topics/{id}` | Delete a topic |
+| `POST` | `/admin/topics/upload-image` | Upload a topic cover image |
+
+---
+
+## 🤖 AI Quiz Generation
+
+Quiz Arena uses a **Retrieval-Augmented Generation (RAG)** pipeline powered by Google Gemini to automatically create quiz questions from any PDF document.
+
+```
+PDF Upload → Text Extraction → Chunking → Vector Embedding → Cosine Similarity Retrieval → Gemini Generation
+```
+
+### How it works
+
+1. **Extract** — `POST /api/pdf/extract`  
+   The PDF is parsed with `smalot/pdfparser` to extract raw text.
+
+2. **Index** — `POST /api/quiz-generator/index-document`  
+   The text is split into overlapping chunks (default: 1 200 chars, 200 overlap) and each chunk is embedded with Gemini's `text-embedding-004` model. Embeddings are stored in the `document_chunks` table.
+
+3. **Generate** — `POST /api/quiz-generator/generate-questions`  
+   A query is embedded and compared to stored chunks via cosine similarity. The top-k most relevant chunks are sent to `gemini-2.0-flash` as context, which returns structured multiple-choice questions.
+
+### Configuration
+
+| Variable | Default | Description |
 |---|---|---|
-| `POST` | `/admin/logout` | Admin logout |
-| `GET/POST` | `/admin/categories` | List / create categories |
-| `PUT/DELETE` | `/admin/categories/{id}` | Update / delete category |
-| `GET/POST` | `/admin/questions` | List / create questions |
-| `PUT/DELETE` | `/admin/questions/{id}` | Update / delete question |
-| `GET/POST` | `/admin/topics` | List / create topics |
-| `PUT/DELETE` | `/admin/topics/{id}` | Update / delete topic |
-| `POST` | `/admin/topics/upload-image` | Upload topic image |
+| `GEMINI_API_KEY` | — | Your Google AI Studio API key |
+| `GEMINI_EMBEDDING_MODEL` | `text-embedding-004` | Embedding model |
+| `GEMINI_GENERATION_MODEL` | `gemini-2.0-flash` | Generation model |
+| `GEMINI_CHUNK_SIZE` | `1200` | Characters per chunk |
+| `GEMINI_CHUNK_OVERLAP` | `200` | Overlap between consecutive chunks |
 
 ---
 
-## Admin Panel
+## 🔐 Admin Panel
 
-Admins can log in via email/password or **Google OAuth**. After login, a Sanctum token is issued. The admin dashboard allows full CRUD management of:
+Admins authenticate via **email/password** or **Google OAuth**. On success, a Sanctum bearer token is issued and stored client-side.
 
-- **Categories** — group questions by subject
+The admin panel provides full CRUD for:
+
+- **Categories** — top-level groupings (e.g. Science, History)
 - **Topics** — sub-groups with optional cover images
-- **Questions** — multiple-choice questions with correct answers
+- **Questions** — multiple-choice items with a correct answer flag
 
 ---
 
-## AI Quiz Generation
+## 🧪 Testing
 
-The platform integrates Google Gemini for an end-to-end RAG (Retrieval-Augmented Generation) quiz pipeline:
-
-1. **Upload PDF** → `POST /api/pdf/extract` extracts raw text using `smalot/pdfparser`
-2. **Index Document** → `POST /api/quiz-generator/index-document` chunks the text and stores vector embeddings (`text-embedding-004`) in the `document_chunks` table
-3. **Generate Questions** → `POST /api/quiz-generator/generate-questions` retrieves the most relevant chunks via cosine similarity and sends them to `gemini-2.0-flash` to produce quiz questions
-
-Configure chunk size and overlap via environment variables (`GEMINI_CHUNK_SIZE`, `GEMINI_CHUNK_OVERLAP`).
-
----
-
-## Testing
+Tests are written with [Pest](https://pestphp.com/) 4.
 
 ```bash
 cd backend
+
+# Run all tests
 php artisan test
-# or
+
+# Or directly with Pest
 ./vendor/bin/pest
+
+# Run with coverage
+./vendor/bin/pest --coverage
 ```
 
 ---
 
-## License
+## 🤝 Contributing
 
-This project is open-sourced under the [MIT license](https://opensource.org/licenses/MIT).
+Contributions are welcome! Please follow these steps:
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/your-feature-name`
+3. Commit your changes: `git commit -m 'feat: add your feature'`
+4. Push to the branch: `git push origin feature/your-feature-name`
+5. Open a Pull Request
+
+Please follow [Conventional Commits](https://www.conventionalcommits.org/) for commit messages.
+
+---
+
+## 📄 License
+
+This project is open-sourced under the [MIT License](LICENSE).
+
+---
+
+<div align="center">
+
+Built with ❤️ by **Rom Chamraeun** · Phnom Penh, Cambodia 🇰🇭
+
+</div>
